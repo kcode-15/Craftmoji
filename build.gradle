@@ -27,24 +27,40 @@ dependencies {
         mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     }
 
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    def modDependencyConfiguration = project.minecraft_version == '26.2'
+            ? 'implementation'
+            : 'modImplementation'
+    add(modDependencyConfiguration, "net.fabricmc:fabric-loader:${project.loader_version}")
+    add(modDependencyConfiguration, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 }
 
 processResources {
     inputs.property 'version', project.version
+    inputs.property 'minecraft_version', project.minecraft_version
 
     filesMatching('fabric.mod.json') {
-        expand 'version': project.version
+        expand 'version': project.version, 'minecraft_version': project.minecraft_version
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = project.minecraft_version == '26.2' ? 25 : 21
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    def javaVersion = project.minecraft_version == '26.2' ? 25 : 21
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
     withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            setSrcDirs([
+                    'src/main/java-common',
+                    project.minecraft_version == '26.2' ? 'src/main/java-26.2' : 'src/main/java-1.21.1'
+            ])
+        }
+    }
 }
