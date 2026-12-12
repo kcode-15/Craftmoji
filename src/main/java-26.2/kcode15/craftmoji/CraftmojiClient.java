@@ -12,7 +12,7 @@ public final class CraftmojiClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(ClientCommands.literal("craftmoji")
                         .executes(context -> {
-                            Minecraft.getInstance().setScreen(new EmojiPickerScreen());
+                            Minecraft.getInstance().gui.setScreen(new EmojiPickerScreen());
                             return 1;
                         })));
     }

@@ -27,7 +27,7 @@ public final class EmojiPickerScreen extends Screen {
 
     @Override
     protected void init() {
-        rebuildWidgets();
+        rebuildPickerWidgets();
     }
 
     @Override
@@ -39,7 +39,7 @@ public final class EmojiPickerScreen extends Screen {
         }
     }
 
-    private void rebuildWidgets() {
+    private void rebuildPickerWidgets() {
         clearWidgets();
         displayedStatus = EmojiCatalog.getStatus();
         if ("loading".equals(displayedStatus)) {
@@ -72,7 +72,7 @@ public final class EmojiPickerScreen extends Screen {
             EmojiCatalog.Emoji emoji = emojis.get(index);
             int local = index - first;
             addRenderableWidget(Button.builder(Component.literal(emoji.glyph()), button ->
-                            Minecraft.getInstance().setScreen(new ChatScreen(emoji.glyph())))
+                            Minecraft.getInstance().gui.setScreen(new ChatScreen(emoji.glyph(), false)))
                     .pos(startX + local % COLUMNS * (BUTTON_WIDTH + GAP),
                             startY + local / COLUMNS * (BUTTON_HEIGHT + GAP))
                     .size(BUTTON_WIDTH, BUTTON_HEIGHT)
@@ -83,7 +83,7 @@ public final class EmojiPickerScreen extends Screen {
         int controlsY = startY + ROWS * (BUTTON_HEIGHT + GAP) + 8;
         Button previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> {
                     page--;
-                    rebuildWidgets();
+                    rebuildPickerWidgets();
                 })
                 .pos(width / 2 - 110, controlsY).size(40, 20).build());
         previous.active = page > 0;
@@ -91,7 +91,7 @@ public final class EmojiPickerScreen extends Screen {
                 .pos(width / 2 - 45, controlsY).size(90, 20).build());
         Button next = addRenderableWidget(Button.builder(Component.literal(">"), button -> {
                     page++;
-                    rebuildWidgets();
+                    rebuildPickerWidgets();
                 })
                 .pos(width / 2 + 70, controlsY).size(40, 20).build());
         next.active = page < pages - 1;
